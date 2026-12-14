@@ -2,3 +2,9 @@
 .claude/
 .DS_Store
 Thumbs.db
+
+# Private design and business notes (not published)
+design/
+
+# Studio site: will get its own repository
+selah-site/

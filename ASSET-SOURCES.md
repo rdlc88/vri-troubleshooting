@@ -2,6 +2,15 @@
 
 Checked November 13, 2026. Licenses change, so check each source again before you sell anything.
 
+## Used in "Connected, Not Communicating" (course/)
+
+| What | Source | Notes |
+|---|---|---|
+| Sharai's faces, Moses, interpreters, Sharai's camera views | Illustrations generated with Google Gemini from original prompts, then cropped and compressed | AI-generated. No signing is drawn by AI. Real ASL will come from filmed video |
+| Fallback characters inside the drawn tablet | Open Peeps (CC0), below | Shown only where a course picture doesn't exist yet |
+| Icons | Lucide (ISC), below | |
+| Fonts | Fraunces and Inter, via Google Fonts | SIL Open Font License |
+
 ## Used in "The Freeze"
 
 | What | Source | License | Credit needed? |
