@@ -13,6 +13,8 @@
   /* ---------- helpers ---------- */
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const icon = (name, label) => `<svg class="icon" viewBox="0 0 24 24" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}>${(window.ICONS || {})[name] || ""}</svg>`;
+  /* The ASL sign HELP (traced from a photo of the designer's own hands). Used wherever Moses can be asked. */
+  const helpSign = `<span class="help-sign" aria-hidden="true"></span>`;
   const paras = arr => (arr || []).map(p => `<p>${esc(p)}</p>`).join("");
   const $ = sel => app.querySelector(sel);
 
@@ -62,14 +64,14 @@
     const pct = Math.round((n / list.length) * 100);
     return `
       <header class="topbar">
-        <button class="icon-btn" id="menu-btn" aria-expanded="${menuOpen}" aria-controls="menu">${icon("menu")}<span class="label">Chapters</span></button>
+        <button class="icon-btn" id="menu-btn" aria-label="Chapters" aria-expanded="${menuOpen}" aria-controls="menu">${icon("menu")}<span class="label">Chapters</span></button>
         <span class="title">${esc(C.title)}</span>
-        <span class="title-m">${esc(s.chapter.name === s.act.name ? s.act.name : `${s.act.name} · ${s.chapter.name}`)}</span>
-        <span class="where">${esc(s.act.name)} · ${n} of ${list.length}</span>
+        <span class="title-m">${esc(s.act.hidden ? s.title : s.chapter.name)}</span>
+        <span class="where">${esc(s.act.name)}, ${n} of ${list.length}</span>
         <span class="progress" role="progressbar" aria-label="Progress in ${esc(s.act.name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></span>
         <span class="spacer"></span>
-        ${C.feedback && C.feedback.email ? `<a class="icon-btn" id="feedback-btn" href="mailto:${esc(C.feedback.email)}?subject=${encodeURIComponent(`Feedback: ${C.title}, "${s.title || s.id}"`)}&body=${encodeURIComponent(`Screen: ${s.title || s.id} (${s.id})\n\nMy feedback:\n`)}">${icon("pen-line")}<span class="label">Feedback</span></a>` : ""}
-        <button class="icon-btn" id="moses-btn" aria-expanded="${mosesOpen}" aria-controls="moses">${icon("circle-help")}<span class="label">Ask Moses</span></button>
+        ${C.feedback && C.feedback.email ? `<a class="icon-btn" id="feedback-btn" aria-label="Feedback by email" href="mailto:${esc(C.feedback.email)}?subject=${encodeURIComponent(`Feedback: ${C.title}, "${s.title || s.id}"`)}&body=${encodeURIComponent(`Screen: ${s.title || s.id} (${s.id})\n\nMy feedback:\n`)}">${icon("pen-line")}<span class="label">Feedback</span></a>` : ""}
+        <button class="icon-btn" id="moses-btn" aria-expanded="${mosesOpen}" aria-controls="moses" aria-label="Ask Moses for help">${helpSign}<span class="label">Ask Moses</span><span class="label-m">Help</span></button>
       </header>
       <div class="topbar-progress-mobile" aria-hidden="true"><span style="width:${pct}%"></span></div>`;
   }
@@ -125,13 +127,41 @@
   }
   function unlockNext() { const b = $("#next-btn"); if (b) { b.disabled = false; b.removeAttribute("aria-disabled"); } }
 
+  /* A real signing video. Captions sit in the bar under the picture, so
+     they never cover her hands. Nothing plays until the person asks. */
+  function signVideo(v) {
+    return `
+      <figure class="signer" style="margin:0">
+        <video id="sv" src="assets/video/${esc(v.file)}" poster="assets/video/${esc(v.still)}" preload="metadata" muted playsinline disablepictureinpicture aria-label="${esc(v.alt)}"></video>
+        <button class="signer-bar" id="sv-btn" aria-label="Play: ${esc(v.label)}"><span class="signer-ic">${icon("play")}</span><span class="signer-text"><b>${esc(v.label)}</b><span>${esc(v.status)}</span></span></button>
+        ${v.transcript ? `<details class="transcript"><summary>Transcript</summary><blockquote>${esc(v.transcript)}${v.draft ? '<span class="draft-flag">Draft text</span>' : ""}</blockquote></details>` : ""}
+      </figure>`;
+  }
+  function wireVideo(s) {
+    const el = $("#sv"), b = $("#sv-btn"), v = s.video;
+    if (!el || !b) return;
+    const ic = b.querySelector(".signer-ic"), tx = b.querySelector(".signer-text"), rest = tx.innerHTML;
+    const face = (name, say) => { ic.innerHTML = icon(name); b.setAttribute("aria-label", `${say}: ${v.label}`); };
+    const tr = el.addTextTrack("captions", "English", "en");
+    tr.mode = "hidden";
+    (v.captions || []).forEach(c => tr.addCue(new VTTCue(c.from, c.to, c.text)));
+    tr.oncuechange = () => { const c = tr.activeCues && tr.activeCues[0]; if (c) tx.innerHTML = `<span class="signer-cc">${esc(c.text)}</span>`; };
+    const toggle = () => { if (el.paused) { const p = el.play(); if (p) p.catch(() => {}); } else el.pause(); };
+    b.onclick = toggle; el.onclick = toggle;
+    el.onplay = () => { face("pause", "Pause"); track("video-play", { video: v.file }); };
+    el.onpause = () => { if (!el.ended) face("play", "Play"); };
+    el.onended = () => { track("video-end", { video: v.file }); tx.innerHTML = rest; face("rotate-ccw", "Replay"); el.load(); };
+    el.onerror = () => { tx.innerHTML = "<b>The video didn't load.</b><span>Read the transcript below.</span>"; };
+  }
   function archVideo(v) {
+    if (v.file) return signVideo(v);
+    const poster = v.poster ? firstFile({ file: v.poster }) : null;
     return `
       <figure style="margin:0">
-        <div class="arch ${v.poster && HAS.has(v.poster) ? "has-poster" : ""}" role="img" aria-label="${esc(v.alt || v.label)}" ${v.poster && HAS.has(v.poster) ? `style="background-image:linear-gradient(to top, rgba(43,35,32,.55), rgba(43,35,32,0) 55%), url('${IMG}${esc(v.poster)}')"` : ""}>
+        <div class="arch ${poster ? "has-poster" : ""}" role="img" aria-label="${esc(v.alt || v.label)}" ${poster ? `style="background-image:url('${IMG}${esc(poster)}')"` : ""}>
           <span class="play">${icon("play")}</span>
           <span class="what">${esc(v.label)}</span>
-          <span class="status">${esc(v.status || "ASL video coming · captions on")}</span>
+          <span class="status">${esc(v.status || "ASL video coming, with captions")}</span>
         </div>
         ${v.transcript ? `<details class="transcript" ${v.openTranscript ? "open" : ""}><summary>Transcript</summary><blockquote>${esc(v.transcript)}${v.draft ? '<span class="draft-flag">Draft text</span>' : ""}</blockquote></details>` : ""}
       </figure>`;
@@ -170,6 +200,7 @@
           <span class="vri-self ${v.chinUp ? "chin-up" : ""}"><img src="${IMG}cam-sharai-${esc(cam)}.jpg" alt="" ${fb("sharai-calm.svg")}></span>
           ${opts.hotspots || ""}
         </div>
+        ${v.caption ? `<div class="vri-cc">${esc(v.caption)}</div>` : ""}
         <div class="vri-bar"><span class="dot"></span>${esc(status)}</div>
       </div>`;
   }
@@ -185,7 +216,7 @@
 
   /* Time and place: one quiet line, not a chip row */
   function stamp(s) {
-    return s.time ? `<p class="stamp">${icon("clock")}${esc(s.time)}${s.where ? ` · ${esc(s.where)}` : ""}</p>` : "";
+    return s.time ? `<p class="stamp">${icon("clock")}${esc(s.time)}${s.where ? `, ${esc(s.where)}` : ""}</p>` : "";
   }
 
   const BADGES = C.steps.map(x => x.name);
@@ -214,16 +245,16 @@
     return `
       ${st === "glare" && !onPhoto ? '<span class="vri-glare"></span>' : ""}
       ${st === "frozen" ? `${onPhoto ? '<span class="shot-dim"></span>' : ""}<span class="vri-paused">${icon("octagon-pause")}Video not updating</span>` : ""}
-      ${v.caption ? `<span class="vri-caption">${esc(v.caption)}</span>` : ""}
+      ${v.caption && onPhoto ? `<span class="vri-caption">${esc(v.caption)}</span>` : ""}
       ${st === "lost" ? `<div class="vri-lost"><span class="spinner"></span><span>Reconnecting…</span><span class="vri-banner">${icon("wifi-off")}Connection lost</span></div>` : ""}
       ${st === "connecting" ? `<div class="vri-lost"><span class="spinner"></span><span>Connecting…</span>${v.waited ? `<span class="note" style="color:#D9CBB8">${esc(v.waited)}</span>` : ""}</div>` : ""}
-      ${st === "lagging" ? `<span class="vri-lag">${icon("wifi-off")}Weak signal</span>` : ""}`;
+      ${st === "lagging" ? `<span class="vri-glitch ${onPhoto ? "on-photo" : ""}" ${onPhoto ? "" : `style="background-image:url('${IMG}interp-${esc(v.interp)}.jpg')"`}></span><span class="vri-lag">${icon("wifi-off")}Video breaking up</span>` : ""}`;
   }
 
   function figure(s, opts) {
     opts = opts || {};
     const chipInner = opts.chip !== undefined ? opts.chip
-      : (s.time ? `${icon("clock")}<span>${esc(s.time)}${s.where ? ` · ${esc(s.where)}` : ""}</span>` : "");
+      : (s.time ? `${icon("clock")}<span>${esc(s.time)}${s.where ? `, ${esc(s.where)}` : ""}</span>` : "");
     const chip = chipInner ? `<span class="fig-chip"${opts.chipId ? ` id="${opts.chipId}"` : ""}>${chipInner}</span>` : "";
     const img = opts.image || s.image;
     const file = firstFile(img);
@@ -255,7 +286,7 @@
     screens.forEach(s => {
       add(s.image);
       if (s.effective) add(s.effective.image);
-      if (s.video && s.video.poster) files.add(s.video.poster);
+      if (s.video && s.video.poster) [].concat(s.video.poster).forEach(f => files.add(f));
     });
     return Promise.all([...files].map(f => new Promise(done => {
       const im = new Image(); const t = setTimeout(done, 4000);
@@ -271,7 +302,7 @@
   R.cover = s => {
     const resumeId = state.screen && state.screen !== s.id && byId(state.screen) ? state.screen : null;
     return `
-      <main id="main" class="wide screen-enter">
+      <main id="main" class="wide front screen-enter">
         <div class="cover">
           ${archVideo(s.video)}
           <div>
@@ -333,7 +364,7 @@
         <div class="notif">${icon("mail-x")}<span>No new messages</span></div></div>
     </div>`;
   R.phoneWait = s => story(
-    figure(s, { chip: `${icon("hourglass")}<span id="pw-chip">${esc(s.checks[0].day)} · ${esc(s.checks[0].time)}</span>`, fallback: phoneLock(s) }), `
+    figure(s, { chip: `${icon("hourglass")}<span id="pw-chip">${esc(s.checks[0].day)}, ${esc(s.checks[0].time)}</span>`, fallback: phoneLock(s) }), `
       <h2 tabindex="-1">${esc(s.headline)}</h2>
       ${paras(s.body)}
       <p class="sr-only" id="pw-live" aria-live="polite"></p>
@@ -344,7 +375,7 @@
     const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     const show = c => {
       const t = $("#pw-time"), d = $("#pw-day"), chip = $("#pw-chip");
-      if (t) t.textContent = c.time; if (d) d.textContent = c.day; if (chip) chip.textContent = `${c.day} · ${c.time}`;
+      if (t) t.textContent = c.time; if (d) d.textContent = c.day; if (chip) chip.textContent = `${c.day}, ${c.time}`;
       if (c.result) $("#pw-log").insertAdjacentHTML("beforeend", `<li class="reveal"><span class="t">${esc(c.day)}, ${esc(c.time)}</span>${esc(c.result)}</li>`);
     };
     const finish = () => {
@@ -465,7 +496,7 @@
       ${moves()}
       ${s.objective ? `<details class="objective-more"><summary>What you'll be able to do</summary><p>${esc(s.objective)}</p></details>` : ""}
       ${paras(s.body)}
-      ${s.mosesIntro ? `<div class="moses-intro"><img src="${IMG}moses.jpg" alt="" onerror="this.hidden=true"><p><b>Meet Moses,</b> ${esc(s.mosesIntro)} ${icon("circle-help")}</p></div>` : ""}
+      ${s.mosesIntro ? `<div class="moses-intro"><img src="${IMG}moses.jpg" alt="" onerror="this.hidden=true"><p><b>Meet Moses,</b> ${esc(s.mosesIntro)}</p>${helpSign}</div>` : ""}
       ${navButtons(s)}
     </main>`;
 
@@ -507,12 +538,13 @@
       </form>
       <section class="vri-card printable" aria-label="Your VRI card">
         <p class="kicker">${icon("octagon-pause")}When the video interpreter fails</p>
-        <ol class="vri-card-steps">${C.steps.map(x => `<li><b>${esc(x.name)}</b> ${esc(x.line)}</li>`).join("")}</ol>
+        <ol class="vri-card-steps">${C.steps.map(x => `<li><b>${esc(x.name)}</b> <span>${esc(x.card || x.line)}</span></li>`).join("")}</ol>
         <dl>${s.fields.map(f => `<div><dt>${esc(f.label)}</dt><dd id="cc-out-${f.id}">${esc(state.clinic[f.id] || "—")}</dd></div>`).join("")}</dl>
         <p class="note">${esc(C.message.line)}</p>
       </section>
+      <p class="print-row"><button class="btn secondary" id="cc-print">${icon("file-text")}Print or save</button></p>
       <p class="note">${esc(s.privacy)}</p>
-      ${navButtons(s, { extra: `<button class="btn quiet" id="cc-print">${icon("file-text")}Print or save</button>` })}
+      ${navButtons(s)}
     </main>`;
   R.clinicCard.mount = s => {
     app.querySelectorAll("#cc-form input").forEach(i => i.addEventListener("input", () => {
@@ -541,8 +573,10 @@
         <p class="cert-name" id="ct-out">${esc(name || "Your name")}</p>
         <p>completed</p>
         <p class="cert-course">${esc(C.title)}</p>
-        <p class="cert-moves">${C.steps.map(x => esc(x.name)).join(" · ")}</p>
-        <p class="cert-foot">${esc(today)} · ${esc(s.studio)}</p>
+        <p class="cert-can-title">${esc(s.canTitle)}</p>
+        <ul class="cert-can">${C.steps.map(x => `<li>${icon("check")}<span>${esc(x.can)}</span></li>`).join("")}</ul>
+        <p class="cert-moves">${esc(s.length)}</p>
+        <p class="cert-foot">${esc(today)}<br>${esc(s.studio)}</p>
       </section>
       <p class="note">${esc(s.note)}</p>
       <div class="actions navbar">
@@ -570,7 +604,7 @@
      The rule (one line), up to 3 checks, what to say, an optional
      "not a substitute" line, and one ungraded quick check. */
   R.rule = s => `
-    <main id="main" class="col screen-enter">
+    <main id="main" class="col lime screen-enter">
       <p class="eyebrow">${esc(s.eyebrow)}</p>
       <h2 tabindex="-1" class="rule">${esc(s.headline)}</h2>
       ${s.list ? `<p class="kicker">${esc(s.list.title)}</p><ul class="checks">${s.list.items.map(i => `<li>${icon("check")}<span>${rich(i)}</span></li>`).join("")}</ul>` : ""}
@@ -588,11 +622,11 @@
   function checkBlock(c) {
     return `
       <section class="check" aria-labelledby="qc-q">
-        <p class="kicker">${icon("sparkles")}You decide · not graded</p>
+        <p class="kicker">You decide (not graded)</p>
         <h3 id="qc-q">${esc(c.question)}</h3>
         <div class="choices">
           ${c.choices.map((x, i) => `<div class="qt-item"><button class="choice" data-i="${i}" aria-expanded="false" aria-controls="qt-fb-${i}"><span class="c-label">${esc(x.label)}</span></button>
-            <div class="qt-fb ${x.best ? "good" : ""}" id="qt-fb-${i}" hidden><p>${esc(x.feedback)}</p></div></div>`).join("")}
+            <div class="qt-fb ${x.best ? "good" : ""}" id="qt-fb-${i}" hidden><p><b class="verdict">${icon(x.best ? "check" : "rotate-ccw")}${x.best ? "That works." : "Not quite."}</b>${esc(x.feedback)}</p></div></div>`).join("")}
         </div>
       </section>`;
   }
@@ -611,7 +645,7 @@
   /* ---------- Learn it: signs for the tech ----------
      Real ASL, signed by a Deaf signer on video. No drawn handshapes. */
   R.signs = s => `
-    <main id="main" class="col screen-enter">
+    <main id="main" class="col lime screen-enter">
       <p class="eyebrow">${esc(s.eyebrow)}</p>
       <h2 tabindex="-1" class="rule">${esc(s.headline)}</h2>
       ${paras(s.body)}
@@ -636,13 +670,14 @@
         <ul>${s.card.items.map(i => `<li>${icon("octagon-pause")}<span>${rich(i)}</span></li>`).join("")}</ul>
         <p class="note">${rich(s.card.footer)}</p>
       </section>
-      ${navButtons(s, { extra: `<button class="btn quiet" id="print-btn">${icon("file-text")}Print it</button>` })}
+      <p class="print-row"><button class="btn secondary" id="print-btn">${icon("file-text")}Print it</button></p>
+      ${navButtons(s)}
     </main>`;
   R.summary.mount = s => { $("#print-btn").onclick = () => { track("print-quickref"); window.print(); }; };
 
   /* ---------- Prove it: story scenes ---------- */
   R.scene = s => {
-    const msg = s.phoneText ? `<div class="fig-message" role="img" aria-label="Text message: ${esc(s.phoneText)}"><span class="from">Clinic · ${esc(s.phoneDay || "")}</span>${esc(s.phoneText)}</div>` : "";
+    const msg = s.phoneText ? `<div class="fig-message" role="img" aria-label="Text message: ${esc(s.phoneText)}"><span class="from">Clinic ${esc((s.phoneDay || "").toLowerCase())}</span>${esc(s.phoneText)}</div>` : "";
     const phoneFallback = s.phoneText ? `<div class="phone" role="img" aria-label="Sharai's phone shows a text: ${esc(s.phoneText)}"><div class="bar"><span>10:14</span><span>●●●</span></div><div class="lock"><span class="time">10:14</span><span class="day">${esc(s.phoneDay || "")}</span><div class="notif text-msg">${icon("message-square-x")}<span>${esc(s.phoneText)}</span></div></div></div>` : "";
     const fig = figure(s, { overlay: msg, fallback: phoneFallback });
     const sheet = `
@@ -725,7 +760,7 @@
   /* Sharai's face carries the consequence. Faces are cropped from her
      character sheet: neutral, worried, unsure, relieved. */
   function reaction(mood, text) {
-    const alt = { worried: "Sharai looks worried.", unsure: "Sharai looks unsure.", relieved: "Sharai looks relieved.", neutral: "Sharai waits." }[mood];
+    const alt = { worried: "Sharai looks worried.", unsure: "Sharai looks unsure.", relieved: "Sharai smiles gently.", neutral: "Sharai waits." }[mood];
     return `<figure class="reaction"><img src="${IMG}sharai-${mood}.jpg" alt="${esc(alt)}" onerror="this.parentNode.hidden=true"><figcaption><b>Sharai</b>${esc(text || alt)}</figcaption></figure>`;
   }
 
@@ -734,6 +769,7 @@
     const c = choiceOf(s, d.pick);
     if (d.pick === "e") return `
       <div class="result good reveal" tabindex="-1">
+        <p class="verdict">${icon("check")}That works.</p>
         ${reaction("relieved", c.sharai)}
         <p class="eyebrow">What happens</p>
         ${c.statusCard ? statusCard() : ""}
@@ -743,6 +779,7 @@
       </div>`;
     return `
       <div class="result reveal" tabindex="-1">
+        <p class="verdict">${icon("rotate-ccw")}Not quite.</p>
         ${reaction(c.mood || "worried", c.sharai)}
         <p class="eyebrow">What happens</p>
         ${paras(c.consequence)}
@@ -813,9 +850,10 @@
         <h2 tabindex="-1">${esc(s.headline)}</h2>
         ${paras(s.body)}
         <table class="results"><thead><tr><th scope="col">Decision</th><th scope="col">Badge</th><th scope="col">Result</th></tr></thead><tbody>${rows}</tbody></table>
-        <p class="note">${esc(s.note)}</p>
+        ${s.note ? `<p class="note">${esc(s.note)}</p>` : ""}
         <div class="card" style="margin-top:20px"><p style="margin:0"><strong>${esc(s.nextTitle)}</strong></p><p class="note" style="margin:4px 0 0">${esc(s.nextText)}</p></div>
-        ${navButtons(s, { extra: `<button class="btn secondary" id="replay">${icon("rotate-ccw")}Replay the return visit</button><button class="btn quiet" data-go="${esc(screens[0].id)}">${icon("book-open")}Back to cover</button>` })}
+        <p class="print-row" style="margin-top:24px"><button class="btn secondary" id="replay">${icon("rotate-ccw")}Replay the return visit</button></p>
+        ${navButtons(s)}
       </main>`;
   };
   R.results.mount = s => {
@@ -836,7 +874,7 @@
     current = s;
     if (changed) {
       menuOpen = false; mosesOpen = false;
-      state.screen = s.id;
+      if (s.type !== "cover") state.screen = s.id; // keep the place for Resume
       if (!state.done.includes(s.id)) state.done.push(s.id);
       save();
       track("view");
@@ -854,6 +892,7 @@
     if (!changed) { const m = app.querySelector("main.screen-enter"); if (m) m.classList.remove("screen-enter"); }
     document.title = `${s.title || s.headline || C.title} · ${C.title}`;
     wire();
+    if (s.video) wireVideo(s);
     if (r && r.mount) r.mount(s);
     if (changed) {
       window.scrollTo(0, 0);
@@ -867,6 +906,9 @@
       if (b.disabled) return;
       go(b.getAttribute("data-go"));
     }));
+    /* The address after # picks the screen, so the skip link moves focus itself */
+    const sk = $(".skip-link"), mn = $("#main");
+    if (sk && mn) sk.onclick = e => { e.preventDefault(); mn.setAttribute("tabindex", "-1"); mn.focus(); mn.scrollIntoView(); };
     const mb = $("#menu-btn");
     if (mb) mb.onclick = () => { menuOpen = !menuOpen; mosesOpen = false; render(); if (menuOpen) { const c = $("#menu-close"); (c && getComputedStyle(c).display !== "none" ? c : $("#menu .item")).focus(); } };
     const mc = $("#menu-close"); if (mc) mc.onclick = () => { menuOpen = false; render(); $("#menu-btn").focus(); };

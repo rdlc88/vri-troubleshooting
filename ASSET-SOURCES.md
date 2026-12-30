@@ -6,10 +6,12 @@ Checked November 13, 2026. Licenses change, so check each source again before yo
 
 | What | Source | Notes |
 |---|---|---|
-| Sharai's faces, Moses, interpreters, Sharai's camera views | Illustrations generated with Google Gemini from original prompts, then cropped and compressed | AI-generated. No signing is drawn by AI. Real ASL will come from filmed video |
+| Sharai's faces, Moses, interpreters, Sharai's camera views | Illustrations generated with Google Gemini from original prompts, then cropped and compressed | AI-generated |
+| Sharai signing on the cover (`course/assets/video/cover-sharai.mp4`) | Signed by the Deaf designer on video, then animated as Sharai with Claude | Original work. The signing comes from a real signer |
 | Fallback characters inside the drawn tablet | Open Peeps (CC0), below | Shown only where a course picture doesn't exist yet |
+| ASL sign HELP icon (`asl-help.svg`) | Traced from a photo of the designer's own hands | Original work, no credit needed |
 | Icons | Lucide (ISC), below | |
-| Fonts | Fraunces and Inter, via Google Fonts | SIL Open Font License |
+| Fonts | Besley and Atkinson Hyperlegible, via Google Fonts | SIL Open Font License |
 
 ## Used in "The Freeze"
 

@@ -21,17 +21,19 @@ window.COURSE = {
     sub: "If Sharai can't follow it, stop. Then fix it, get help and restart."
   },
 
-  /* The four moves. They're also the four badges. */
+  /* The four moves. They're also the four badges.
+     card: wording for the printed clinic card, when it differs (a real card
+     says "the patient", never "Sharai"). can: the skill on the certificate. */
   steps: [
-    { name: "Stop", line: "Pause anything Sharai can't follow." },
-    { name: "Check", line: "Name the barrier. Check both screens." },
-    { name: "Call", line: "Use the escalation path, not a workaround." },
-    { name: "Restart", line: "Restart what was missed. Write it down." }
+    { name: "Stop", line: "Pause anything Sharai can't follow.", card: "Pause anything the patient can't follow.", can: "Stop a visit when the patient can't follow" },
+    { name: "Check", line: "Name the barrier. Check both screens.", can: "Check both screens and name the barrier" },
+    { name: "Call", line: "Use the escalation path, not a workaround.", can: "Call for backup instead of improvising" },
+    { name: "Restart", line: "Restart what was missed. Write it down.", can: "Restart what was missed and chart it" }
   ],
 
   /* Reviewer feedback. Set the address to show a Feedback button on every
      screen; the email's subject names the screen. Leave empty to hide it. */
-  feedback: { email: "rdlc88@gmail.com" },
+  feedback: { email: "" },
 
   /* Asked before Learn it and again at the end. The change is the number
      a clinic sees in its report. */
@@ -61,14 +63,19 @@ window.COURSE = {
             { icon: "captions", text: "Captioned ASL" }
           ],
           video: {
-            label: "Sharai signs hello", poster: "cover-sharai.jpg",
-            alt: "Video placeholder: Sharai signs hello in ASL. Captions on.",
-            transcript: "Hi, I'm Sharai. Come with me to my ENT appointment.",
-            draft: true
+            label: "Sharai signs hello", status: "9 seconds, with captions. No sound.",
+            file: "cover-sharai.mp4", still: "cover-sharai.jpg",
+            alt: "Video: Sharai waves and introduces herself in ASL.",
+            /* Seconds from the start of the video */
+            captions: [
+              { from: 0.3, to: 3.9, text: "Hi, I'm Sharai." },
+              { from: 3.9, to: 8.4, text: "Come with me to my ENT appointment." }
+            ],
+            transcript: "Hi, I'm Sharai. Come with me to my ENT appointment."
           },
           designer: { go: "designer", label: "Made by a Deaf designer", sub: "Watch a 20-second hello in ASL" },
           footnote: "Made for your phone. Progress saves on this device.",
-          draftNote: "Review draft: ASL videos and some pictures are placeholders."
+          draftNote: "Review draft: some ASL videos and pictures are placeholders."
         },
         {
           id: "designer", type: "asl", altOnly: true, title: "Meet the designer",
@@ -82,10 +89,10 @@ window.COURSE = {
           video: {
             label: "Rosy signs hello", poster: "designer-rosy.jpg",
             alt: "Video placeholder: the designer, Rosy, introduces herself in ASL. Captions on.",
-            transcript: "Hi, I'm Rosy. I'm Deaf, and I designed this course. Everything in it comes from real visits. Thank you for taking it.",
+            transcript: "Hi, I'm Rosy. I'm Deaf, and I designed this course. It's based on real visits. Thank you for taking it.",
             draft: true
           },
-          moses: "Everything here comes from real visits."
+          moses: "This course is based on real visits."
         }]
       }]
     },
@@ -112,7 +119,7 @@ window.COURSE = {
             {
               id: "tuesday-call", type: "vrsCall", title: "Tuesday",
               image: { file: "scene-tuesday-call.jpg", alt: "Sharai at her kitchen table, watching the relay interpreter on her phone, propped on books. Orchids and an iced coffee nearby." },
-              time: "Tuesday · 2:30 p.m.", where: "Home",
+              time: "Tuesday, 2:30 p.m.", where: "Home",
               phoneAlt: "Sharai's phone, propped on books, shows a relay interpreter signing.",
               phoneCaption: "Interpreter signing",
               headline: "You call the ENT.",
@@ -147,7 +154,7 @@ window.COURSE = {
             {
               id: "thursday-desk", type: "frontDesk", title: "Front desk",
               image: { file: "scene-front-desk.jpg", alt: "Sharai signs hello at the front desk. Behind the glass, Hannah looks over her shoulder for help." },
-              time: "Thursday · 8:50 a.m.", where: "Front desk",
+              time: "Thursday, 8:50 a.m.", where: "Front desk",
               glassAlt: "Behind the glass, Hannah glances over her shoulder for help.",
               glassText: "Hannah, behind the glass, looks for help.",
               speech: "<span class=\"gone\">▒▒▒ ▒▒▒▒ ▒▒▒▒▒ ▒▒ ▒▒▒▒ ... ▒▒▒▒▒▒?</span>",
@@ -158,7 +165,7 @@ window.COURSE = {
             {
               id: "thursday-notepad", type: "notepad", title: "The notepad",
               image: { file: "scene-notepad.jpg", alt: "Sharai writes her name on a notepad at the counter. Behind the glass, Hannah turns back to her computer." },
-              time: "Thursday · 8:51 a.m.", where: "Front desk",
+              time: "Thursday, 8:51 a.m.", where: "Front desk",
               prompt: "Name:",
               placeholder: "Write your name",
               slideLabel: "Slide it back",
@@ -191,14 +198,14 @@ window.COURSE = {
             {
               id: "story-text", type: "storyText", altOnly: true, title: "Sharai's week (text)",
               prev: "intro", next: "reflect",
-              eyebrow: "Feel it · Text version",
+              eyebrow: "Feel it: Text version",
               headline: "Sharai's week",
               parts: [
-                { time: "Tuesday · 2:30 p.m.", text: [
+                { time: "Tuesday, 2:30 p.m.", text: [
                   "Sharai calls the ENT through a video relay app. The relay interpreter voices her request: an appointment and an ASL interpreter.",
                   "\"We'll take care of it.\" No text or email follows."
                 ] },
-                { time: "Thursday · 8:50 a.m.", text: [
+                { time: "Thursday, 8:50 a.m.", text: [
                   "Sharai signs hello at the front desk. The woman behind the glass freezes, then says something Sharai can't hear.",
                   "A notepad slides across. Sharai writes her name. No one says if an interpreter is coming.",
                   "She sits, pen in hand, watching the desk."
@@ -207,11 +214,11 @@ window.COURSE = {
             },
             {
               id: "reflect", type: "asl", title: "In Sharai's words",
-              eyebrow: "Feel it · In Sharai's words",
+              eyebrow: "Feel it: In Sharai's words",
               headline: "\"I did everything right.\"",
               body: [],
               video: {
-                label: "Sharai signs how that felt", poster: "sharai-thinking.jpg",
+                label: "Sharai signs how that felt", poster: ["sharai-thinking.jpg", "sharai-unsure.jpg"],
                 alt: "Video placeholder: Sharai signs how the morning felt. Captions on.",
                 transcript: "I called early. I asked for an interpreter. I did everything right, and I still didn't know if anyone was coming.",
                 draft: true
@@ -220,19 +227,19 @@ window.COURSE = {
             },
             {
               id: "the-point", type: "promise", title: "The point",
-              eyebrow: "Feel it · The point",
+              eyebrow: "Feel it: The point",
               objective: "When the video interpreter isn't working, you'll stop, fix or escalate, and restart before any clinical or consent talk goes on.",
-              mosesIntro: "our accessibility lead. Stuck? Tap the question mark.",
+              mosesIntro: "our accessibility lead. Stuck? Tap the ASL sign for HELP.",
               nextLabel: "Next",
               moses: "That's the whole course in four words: Stop, Check, Call, Restart."
             },
             {
               id: "confidence-before", type: "confidence", key: "before", title: "Before you start",
-              eyebrow: "Feel it · Before you learn",
+              eyebrow: "Feel it: Before you learn",
               headline: "One honest question",
               note: "There's no right answer. You'll see the same question at the end.",
               nextLabel: "Learn the four moves",
-              moses: "Most people pick 2 or 3 here. That's why this course exists."
+              moses: "Be honest. Not knowing yet is why you're here."
             }
           ]
         }
@@ -252,16 +259,16 @@ window.COURSE = {
             {
               id: "name-called", type: "scene", title: "Spot it: her name is called",
               bridge: "Same Thursday. Now watch from the clinic's side.",
-              eyebrow: "Learn it · Spot it",
-              time: "Thursday · 9:04 a.m.", where: "Waiting room",
+              eyebrow: "Learn it: Spot it",
+              time: "Thursday, 9:04 a.m.", where: "Waiting room",
               headline: "\"Sharai?\"",
               image: { file: ["scene-name-called.jpg", "scene-recognize-door.png"], alt: "A masked tech calls a name from the waiting room door. Hannah points to Sharai." },
               body: ["A masked tech calls her name. Hannah points. In the hallway, he asks about her symptoms over his shoulder. Sharai nods."],
               check: {
-                question: "Did she understand him?",
+                question: "What does her nod tell him?",
                 choices: [
-                  { label: "Yes. She nodded.", feedback: "A nod can mean \"I see you're talking.\" He was masked and turned away." },
-                  { label: "No way to tell yet.", best: true, feedback: "Right. Greetings work. Real questions are where it breaks down." }
+                  { label: "She sees him talking. That's all, so far.", best: true, feedback: "Greetings work. Real questions are where it breaks down." },
+                  { label: "She got the gist. That's enough to start.", feedback: "It looks that way. But he was masked and turned away, so she had little to go on." }
                 ]
               },
               nextLabel: "Learn the first move",
@@ -274,7 +281,7 @@ window.COURSE = {
           screens: [
             {
               id: "stop-moment", type: "scene", title: "Stop: the moment",
-              eyebrow: "Learn it · Stop (1 of 4)",
+              eyebrow: "Learn it: Stop (1 of 4)",
               time: "9:06 a.m.", where: "Exam Room 5",
               headline: "\"Almost ready.\"",
               vri: { interp: "72340", cam: "thursday", state: "connecting", waited: "3 minutes", alt: "The VRI tablet has shown Connecting for three minutes." },
@@ -283,8 +290,8 @@ window.COURSE = {
               check: {
                 question: "What should the tech do?",
                 choices: [
-                  { label: "Start with yes-or-no questions.", feedback: "Those need communication too. A nod can mean \"I don't understand.\"" },
-                  { label: "Show the status card. Hold intake.", best: true, feedback: "She knows what's happening, and nothing goes on without access." }
+                  { label: "Let her start the form while it connects.", feedback: "It saves time, but the form is intake too. She just asked for her interpreter." },
+                  { label: "Hold the form and show her a status card.", best: true, feedback: "She knows what's happening, and nothing goes on without access." }
                 ]
               },
               nextLabel: "See what works",
@@ -292,22 +299,23 @@ window.COURSE = {
             },
             {
               id: "stop-rule", type: "rule", title: "Stop: the rule",
-              eyebrow: "Learn it · Stop (1 of 4)",
+              eyebrow: "Learn it: Stop (1 of 4)",
               headline: "Stop anything Sharai can't follow.",
               list: { title: "Signs it isn't working", items: [
                 "Only nods or a \"yes\"",
-                "The screen is frozen, lagging or down",
+                "The screen is frozen, choppy or down",
                 "Either one says they can't see"
               ] },
               say: [
                 { to: "Tell the provider", text: "\"The interpreter isn't working. We're pausing until it is.\"" }
               ],
               showCard: true,
+              note: "Emergency? Treat first. Get an interpreter as fast as you can.",
               moses: "Stopping isn't a personal opinion. It's the procedure."
             },
             {
               id: "stop-signs", type: "signs", title: "Stop: three signs",
-              eyebrow: "Learn it · Stop (1 of 4)",
+              eyebrow: "Learn it: Stop (1 of 4)",
               headline: "Three signs for when the screen fails",
               body: ["Watch, then copy. Use them with the status card."],
               signs: [
@@ -325,17 +333,17 @@ window.COURSE = {
           screens: [
             {
               id: "check-moment", type: "scene", title: "Check: the moment",
-              eyebrow: "Learn it · Check (2 of 4)",
+              eyebrow: "Learn it: Check (2 of 4)",
               time: "9:10 a.m.",
               headline: "\"She's slow to answer.\"",
-              vri: { interp: "72340", cam: "thursday", state: "lagging", alt: "The VRI tablet shows a weak-signal warning." },
+              vri: { interp: "72340", cam: "thursday", state: "lagging", alt: "The VRI tablet. The interpreter's picture is blurry and broken into strips. A label reads: Video breaking up." },
               image: { file: "vri-thursday-72340.jpg", screen: true, alt: "Sharai faces the VRI tablet, where interpreter #72340 listens. Dr. Jimenez stands beside it, puzzled." },
-              body: ["Replies arrive seconds late. Dr. Jimenez blames Sharai. The interpreter says the delay is on her end."],
+              body: ["The picture keeps breaking up. The interpreter says, \"I'm missing parts of her signing.\" Dr. Jimenez thinks Sharai is slow."],
               check: {
                 question: "What should the tech say?",
                 choices: [
-                  { label: "\"Let's give her more time.\"", feedback: "Kind, but it still blames Sharai. The video is lagging." },
-                  { label: "\"The video's delayed. I'll check it.\"", best: true, feedback: "That names the real barrier: the equipment." }
+                  { label: "\"The video is breaking up. Let me check it.\"", best: true, feedback: "That names the real barrier: the equipment." },
+                  { label: "\"Interpreting takes a few seconds. Let's keep going.\"", feedback: "A short pause is normal while the interpreter works. A picture that breaks up isn't." }
                 ]
               },
               nextLabel: "See what works",
@@ -343,15 +351,16 @@ window.COURSE = {
             },
             {
               id: "check-rule", type: "rule", title: "Check: the rule",
-              eyebrow: "Learn it · Check (2 of 4)",
+              eyebrow: "Learn it: Check (2 of 4)",
               headline: "Name the barrier. Check both screens.",
               list: { title: "Check", items: [
                 "Can each of them see the other clearly?",
                 "Glare, connection, camera angle"
               ] },
               say: [
-                { to: "Say what you see", text: "\"The video is delayed.\" Not \"She's slow.\"" }
+                { to: "Say what you see", text: "\"The video is breaking up.\" Not \"She's slow.\"" }
               ],
+              note: "A short pause is normal. The interpreter is working. Choppy or frozen video isn't normal.",
               moses: "Don't ask Sharai to fix the setup. That's our job."
             }
           ]
@@ -361,17 +370,17 @@ window.COURSE = {
           screens: [
             {
               id: "call-moment", type: "scene", title: "Call: the moment",
-              eyebrow: "Learn it · Call (3 of 4)",
+              eyebrow: "Learn it: Call (3 of 4)",
               time: "9:14 a.m.",
               headline: "\"Let's just use writing.\"",
-              vri: { interp: "72340", cam: "thursday", state: "lagging", alt: "The lagging VRI tablet sits ignored on the cart." },
+              vri: { interp: "72340", cam: "thursday", state: "lagging", alt: "The VRI tablet, still breaking up, sits ignored on the cart." },
               image: { file: "scene-thursday-writing.jpg", alt: "Dr. Jimenez writes on a notepad. Sharai holds a pen, tired. The tech hesitates by the wall phone. The tablet sits ignored." },
               body: ["A restart fails. Dr. Jimenez switches to a notepad. Ten minutes pass before anyone calls Moses."],
               check: {
                 question: "What should the tech do?",
                 choices: [
-                  { label: "Video-call an interpreter on his phone.", feedback: "It fixes the connection, but risks her privacy, with no approved interpreter." },
-                  { label: "Call support and Moses. Tell the doctor why.", best: true, feedback: "That follows the procedure, and says it plainly." }
+                  { label: "Call support and Moses, and tell the doctor why.", best: true, feedback: "That follows the procedure, and says it plainly." },
+                  { label: "Video-call an interpreter on his phone to save time.", feedback: "Resourceful, but a personal phone risks her privacy, and that interpreter isn't approved." }
                 ]
               },
               nextLabel: "See what works",
@@ -379,19 +388,19 @@ window.COURSE = {
             },
             {
               id: "call-rule", type: "rule", title: "Call: the rule",
-              eyebrow: "Learn it · Call (3 of 4)",
+              eyebrow: "Learn it: Call (3 of 4)",
               headline: "If a quick fix fails, call. Don't improvise.",
               list: { title: "Your path", items: [
                 "Call [VRI support], then [your accessibility lead]",
                 "Approved backups only: [backup tablet], [live interpreter]",
-                "No personal phones. No family interpreting.",
+                "No personal phones. Don't ask family to interpret.",
                 "Ask Sharai: wait, reschedule or a live interpreter?"
               ] },
               say: [
                 { to: "Tell the provider", text: "\"I can't go on without a working interpreter. It's our procedure.\"" }
               ],
               note: "Writing is for scheduling, not care or consent.",
-              moses: "Calling me early is never overreacting."
+              moses: ["Calling me early is never overreacting.", "An adult family member can interpret in only two cases: an emergency with no interpreter available, or when the patient asks for it, the adult agrees, and it's appropriate."]
             }
           ]
         },
@@ -400,17 +409,17 @@ window.COURSE = {
           screens: [
             {
               id: "restart-moment", type: "scene", title: "Restart: the moment",
-              eyebrow: "Learn it · Restart (4 of 4)",
+              eyebrow: "Learn it: Restart (4 of 4)",
               time: "9:28 a.m.",
               headline: "\"Any questions?\"",
-              vri: { interp: "85121", cam: "thursday", state: "backup", alt: "The backup tablet. A new interpreter starts signing mid-conversation." },
+              vri: { interp: "85121", cam: "thursday", state: "backup", caption: "…so that's the risk. Any questions?", alt: "The backup tablet. A new interpreter joins as the caption reads: so that's the risk. Any questions?" },
               image: { file: "vri-thursday-backup.jpg", screen: true, alt: "Moses sets the backup tablet in its sage-green case on the cart. Interpreter #85121 appears. Dr. Jimenez checks his watch." },
               body: ["A new interpreter joins mid-explanation. No one starts over. Sharai catches half."],
               check: {
                 question: "What should the tech do?",
                 choices: [
-                  { label: "Let it go. The screen works now.", feedback: "A working screen doesn't bring back what she missed." },
-                  { label: "Ask Dr. Jimenez to start over.", best: true, feedback: "The gap gets named, and the provider fills it." }
+                  { label: "Go on, and answer Sharai's questions as they come.", feedback: "Sounds responsive, but she can't ask about what she never saw." },
+                  { label: "Speak up, and ask Dr. Jimenez to start over.", best: true, feedback: "The gap gets named, and the provider fills it." }
                 ]
               },
               nextLabel: "See what works",
@@ -418,7 +427,7 @@ window.COURSE = {
             },
             {
               id: "restart-rule", type: "rule", title: "Restart: the rule",
-              eyebrow: "Learn it · Restart (4 of 4)",
+              eyebrow: "Learn it: Restart (4 of 4)",
               headline: "Restart what was missed. Then write it down.",
               list: { title: "Before you go on", items: [
                 "New interpreter? The provider starts over.",
@@ -432,8 +441,8 @@ window.COURSE = {
               check: {
                 question: "Which chart note helps the next team?",
                 choices: [
-                  { label: "\"Pt deaf. VRI issues.\"", feedback: "True, but no one can act on it." },
-                  { label: "\"VRI lag 9:10. Moses 9:24. Backup 9:28. Pt missed risks.\"", best: true, feedback: "Facts the next team can act on." }
+                  { label: "\"VRI failed during visit. Backup tablet used. Issue resolved.\"", feedback: "It sounds complete, but it hides when the video failed and what she missed." },
+                  { label: "\"VRI choppy 9:10. Moses 9:24. Backup 9:28. Pt missed risks.\"", best: true, feedback: "Facts the next team can act on." }
                 ]
               },
               moses: "Good notes are how the clinic remembers."
@@ -444,16 +453,16 @@ window.COURSE = {
           name: "Summary",
           screens: [{
             id: "learn-summary", type: "summary", title: "The four moves",
-            eyebrow: "Learn it · Summary",
+            eyebrow: "Learn it: Summary",
             card: {
               title: "Don't go on when…",
               items: [
-                "Either one can't see or follow.",
+                "The patient or interpreter can't see or follow.",
                 "The connection is frozen or down.",
                 "The only sign is a nod or \"yes.\"",
                 "Something was missed."
               ],
-              footer: "VRI support: [phone] · Accessibility lead: [name] · Backup: [location]"
+              footer: "VRI support: [phone]. Accessibility lead: [name]. Backup: [location]"
             },
             nextLabel: "Go to the return visit",
             moses: "Print the card and keep it on the VRI cart."
@@ -473,8 +482,8 @@ window.COURSE = {
           screens: [
             {
               id: "return", type: "scene", title: "Now you're the tech",
-              eyebrow: "Prove it · The return visit",
-              time: "Two weeks later · 9:07 a.m.", where: "Exam Room 5",
+              eyebrow: "Prove it: The return visit",
+              time: "Two weeks later, 9:07 a.m.", where: "Exam Room 5",
               headline: "Now you're the tech.",
               vri: { interp: "64578", state: "connected", alt: "The VRI tablet. Interpreter #64578 signs hello." },
               image: { file: ["pov-return-doorway.jpg", "pov-return-doorway.png"], alt: "Dr. Jimenez leans in the doorway. Sharai sits in the exam chair." },
@@ -489,21 +498,21 @@ window.COURSE = {
           name: "Decision 1: Stop",
           screens: [{
             id: "d1-freeze", type: "decision", title: "The Freeze", badge: "Stop",
-            eyebrow: "Prove it · Decision 1 of 4",
+            eyebrow: "Prove it: Decision 1 of 4",
             time: "9:09 a.m.",
             headline: "The picture freezes.",
             vri: { interp: "64578", state: "frozen", caption: "…blood thin… blood thin…", alt: "The interpreter is frozen mid-sign. The audio loops: blood thin." },
             image: { file: "vri-return-64578.jpg", screen: true, alt: "From beside Sharai: the VRI tablet with interpreter #64578. Sharai turns to look at you." },
             setup: ["Mid-question about blood thinners. Sharai looks at you. Dr. Jimenez knocks: \"Ready?\""],
             effective: {
-              label: "Pause, show Sharai the card and tell the doctor.",
+              label: "Pause intake, then tell Sharai and the doctor why.",
               statusCard: true,
-              consequence: ["Sharai nods. Dr. Jimenez sighs: \"We don't have time.\" You call support anyway."],
+              consequence: ["You show Sharai the status card. She nods. Dr. Jimenez sighs: \"We don't have time.\" You call support anyway."],
               feedback: "A frustrated doctor is easier to fix than missed information.",
               sharai: "She knows what's happening."
             },
             ineffective: [{
-              label: "Reconnect right away so intake doesn't stall.",
+              label: "Reconnect the video, then pick intake back up.",
               mood: "unsure",
               sharai: "Watching you tap, with no idea why.",
               consequence: ["Black screen. Dr. Jimenez walks in and starts talking, with no interpreter. \"Why didn't you tell me?\""],
@@ -517,7 +526,7 @@ window.COURSE = {
           screens: [
             {
               id: "n2-glare", type: "notice", title: "What do you notice?",
-              eyebrow: "Prove it · Decision 2 of 4",
+              eyebrow: "Prove it: Decision 2 of 4",
               time: "9:11 a.m.",
               headline: "It's back. Is it working?",
               body: ["You moved the cart to the window. Sharai nods, shading her eyes."],
@@ -525,7 +534,7 @@ window.COURSE = {
               image: { file: "vri-return-glare.jpg", screen: true, alt: "The cart beside a bright window. Glare washes across the tablet screen. Sharai shields her eyes." },
               vri: { interp: "64578", state: "glare", chinUp: true, alt: "Glare crosses the interpreter's face. Sharai's window shows only her face." },
               items: [
-                { id: "glare", area: "glare", label: "Sunlight on the interpreter", note: "Glare. Sharai can't see her clearly." },
+                { id: "glare", area: "glare", label: "Sunlight on the interpreter", note: "Glare. Sharai can't see the interpreter clearly." },
                 { id: "framing", area: "self", label: "Sharai's window: face only", note: "The interpreter can't see her hands." },
                 { id: "hand", icon: "hand", label: "Sharai shading her eyes", note: "She's telling you something." },
                 { id: "nod", icon: "message-square-x", label: "Her nod", note: "A nod isn't proof." },
@@ -535,14 +544,14 @@ window.COURSE = {
             },
             {
               id: "d2-glare", type: "decision", title: "The Glare", badge: "Check",
-              eyebrow: "Prove it · Decision 2 of 4",
+              eyebrow: "Prove it: Decision 2 of 4",
               time: "9:11 a.m.",
               headline: "Glare on one end. Half a picture on the other.",
               vri: { interp: "64578", state: "glare", chinUp: true, alt: "Glare on the interpreter. Sharai's camera cuts off her hands." },
               image: { file: "vri-return-glare.jpg", screen: true, alt: "The cart beside a bright window. Glare washes across the tablet screen. Sharai shields her eyes." },
               setup: [],
               effective: {
-                label: "Fix the glare and camera, then ask them both.",
+                label: "Adjust the blinds and camera, then ask them both.",
                 image: { file: "vri-return-64578.jpg", screen: true, alt: "Blinds closed. The interpreter is clear on the tablet again." },
                 vriAfter: { state: "connected", chinUp: false, alt: "The tablet, clear now. Sharai's window shows her hands." },
                 consequence: ["Blinds closed, camera moved. The interpreter: \"I can see her hands now.\""],
@@ -551,16 +560,16 @@ window.COURSE = {
               },
               ineffective: [
                 {
-                  label: "Move Sharai's chair out of the glare.",
+                  label: "Move Sharai's chair, then ask if she can see.",
                   mood: "unsure",
                   sharai: "Squeezed in by the sink.",
-                  consequence: ["No more sun in her eyes, but the camera still cuts off her hands. The interpreter asks her to repeat herself."],
-                  lesson: "Fast, but it missed the framing. Move the equipment, not Sharai."
+                  consequence: ["She can see now. But the camera still cuts off her hands, and the interpreter keeps asking her to repeat herself."],
+                  lesson: "Asking was right, but you only asked one side. Move the equipment, not Sharai."
                 },
                 {
-                  label: "Make the interpreter bigger and go on.",
+                  label: "Enlarge the interpreter, then ask if that's better.",
                   sharai: "Still squinting.",
-                  consequence: ["The glare stays. The interpreter still can't see Sharai's hands."],
+                  consequence: ["\"A little,\" she signs. The glare stays, and the interpreter still can't see her hands."],
                   lesson: "A quick fix for one screen. Check both."
                 }
               ],
@@ -568,20 +577,20 @@ window.COURSE = {
             },
             {
               id: "d2-keep", type: "decision", title: "Now what?",
-              eyebrow: "Prove it Â· Decision 2 of 4",
+              eyebrow: "Prove it: Decision 2 of 4",
               time: "9:13 a.m.",
               headline: "Both can see. Now what?",
               image: { file: "vri-return-64578.jpg", screen: true, alt: "The VRI tablet, clear now. The interpreter and Sharai can see each other." },
               vri: { interp: "64578", state: "connected", alt: "The tablet is clear. Sharai's window shows her hands." },
               setup: ["The interpreter confirms she can see Sharai's hands. Sharai signs that she can see the interpreter clearly."],
               effective: {
-                label: "Go on with intake.",
+                label: "Go on with intake, and keep an eye on the screen.",
                 consequence: ["Intake picks up where it stopped. Sharai answers the blood-thinner question in full."],
                 feedback: "Stop when communication isn't working. When both confirm it is, keep going.",
                 sharai: "Ready to go on."
               },
               ineffective: [{
-                label: "Pause and run the checks again, to be safe.",
+                label: "Run both checks again, then go on with intake.",
                 mood: "unsure",
                 sharai: "Waiting, again.",
                 consequence: ["Dr. Jimenez checks the clock. Sharai already told you she can see. The visit slips another five minutes."],
@@ -596,7 +605,7 @@ window.COURSE = {
           screens: [
             {
               id: "n3-drop", type: "notice", title: "What do you notice?",
-              eyebrow: "Prove it · Decision 3 of 4",
+              eyebrow: "Prove it: Decision 3 of 4",
               time: "9:22 a.m.",
               headline: "\"…a small risk of—\"",
               body: ["Two reconnects fail. Sharai nods. Dr. Jimenez: \"We've got most of it. Let's sign.\""],
@@ -614,14 +623,14 @@ window.COURSE = {
             },
             {
               id: "d3-drop", type: "decision", title: "The Drop", badge: "Call",
-              eyebrow: "Prove it · Decision 3 of 4",
+              eyebrow: "Prove it: Decision 3 of 4",
               time: "9:22 a.m.",
               headline: "He holds out the pen.",
               vri: { interp: "64578", state: "lost", alt: "The tablet still says Connection lost." },
               image: { file: "vri-return-drop.jpg", screen: true, alt: "The tablet screen is dark. Dr. Jimenez holds out a consent form and pen to Sharai." },
               setup: [],
               effective: {
-                label: "Pause consent, and call support and Moses.",
+                label: "Pause consent, then call support and Moses.",
                 statusCard: true,
                 consequence: ["\"We need to pause consent. It's our procedure, and it protects both of you.\" You ask Sharai: wait for a backup, or reschedule? She chooses to wait. Moses brings the backup tablet."],
                 feedback: "When quick fixes fail, call. Then let Sharai choose what happens next.",
@@ -629,17 +638,17 @@ window.COURSE = {
               },
               ineffective: [
                 {
-                  label: "Ask the doctor to write out the risks.",
+                  label: "Have the doctor write the risks, then take her questions.",
                   mood: "unsure",
                   sharai: "Rare? How rare?",
-                  consequence: ["He writes: \"Bleeding. Rare. Call us.\" Sharai's questions go unanswered."],
+                  consequence: ["He writes: \"Bleeding. Rare. Call us.\" Sharai writes back a question. She gets one word."],
                   lesson: "Writing works for quick notes. Consent needs a real conversation."
                 },
                 {
-                  label: "Leave it to Dr. Jimenez. Consent is his call.",
+                  label: "Tell Dr. Jimenez what she missed, then let him decide.",
                   sharai: "Signing what she doesn't understand.",
-                  consequence: ["She signs. No one tells her the risks she missed."],
-                  lesson: "Consent is his job. Speaking up when she can't follow is yours."
+                  consequence: ["\"Thanks. I'll cover it after.\" He hands her the pen. She signs without the risks."],
+                  lesson: "Telling him was right. But with no interpreter, consent has to pause, and asking for that is your job."
                 }
               ],
               moses: "Who's on our escalation list?"
@@ -650,31 +659,31 @@ window.COURSE = {
           name: "Decision 4: Restart",
           screens: [{
             id: "d4-restart", type: "decision", title: "The Restart", badge: "Restart",
-            eyebrow: "Prove it · Decision 4 of 4",
+            eyebrow: "Prove it: Decision 4 of 4",
             time: "9:38 a.m.",
             headline: "\"We're back. Let's go.\"",
             vri: { interp: "31082", state: "backup", alt: "The backup tablet. Interpreter #31082, clear and steady." },
             image: { file: "vri-return-backup.jpg", screen: true, alt: "The backup tablet in its sage-green case shows interpreter #31082. Moses steps back. Dr. Jimenez holds the consent form." },
-            setup: ["The new interpreter is clear. But she missed the start."],
+            setup: ["The new interpreter is clear, but just joined. Sharai still hasn't gotten the risks."],
             effective: {
-              label: "Confirm they can see each other, then ask him to restart.",
+              label: "Check they can both see, then ask the doctor to restart.",
               consequence: ["He starts over. Sharai explains it back in her own words, then signs. Dr. Jimenez: \"Good catch.\" You chart it."],
               feedback: "A working screen isn't enough. Restart what was missed.",
               sharai: "She finally has the whole picture."
             },
             ineffective: [
               {
-                label: "Ask the new interpreter to sum up what was missed.",
+                label: "Check they can both see, then ask the interpreter to recap.",
                 mood: "unsure",
                 sharai: "Waiting for a summary no one can give.",
                 consequence: ["\"I joined partway through. I can't sum up what I didn't hear.\""],
-                lesson: "Asking the expert feels smart, but she wasn't there. The provider restarts."
+                lesson: "It feels efficient, but the interpreter wasn't there. The provider restarts."
               },
               {
-                label: "Ask Sharai, \"Do you understand?\"",
+                label: "Check they can both see, then ask Sharai if she's ready.",
                 sharai: "Nodding, unsure.",
                 consequence: ["She nods. Then, as the scope comes out, she signals stop."],
-                lesson: "Quick, and it sounds like a check. But a nod can't show what she missed."
+                lesson: "Asking feels respectful. But she can't tell you about risks she never got."
               }
             ],
             moses: "What did the new interpreter miss, and who should fill that gap?"
@@ -686,7 +695,7 @@ window.COURSE = {
             {
               id: "closing", type: "scene", title: "Sharai's text",
               image: { file: "scene-closing.jpg", alt: "Evening at home. Sharai on her couch reads a text and smiles with relief." },
-              eyebrow: "Prove it · After the visit",
+              eyebrow: "Prove it: After the visit",
               headline: "A different kind of text",
               phoneDay: "Two days later",
               phoneText: "Your next appointment is confirmed. Interpreter booked. Backup device on site.",
@@ -696,10 +705,9 @@ window.COURSE = {
             },
             {
               id: "prove-results", type: "results", title: "Your results",
-              eyebrow: "Prove it · Done",
+              eyebrow: "Prove it: Done",
               headline: "Your return visit",
               body: [],
-              note: "Managers see first-try results in their report.",
               nextTitle: "Next: Keep it",
               nextText: "Make your own clinic's VRI card, then get your certificate.",
               nextLabel: "Keep it",
@@ -719,14 +727,14 @@ window.COURSE = {
           screens: [
             {
               id: "confidence-after", type: "confidence", key: "after", title: "One more time",
-              eyebrow: "Keep it · One more time",
+              eyebrow: "Keep it: One more time",
               headline: "Same question, now",
               note: "Pick the number that's true for you today.",
-              moses: "Honest answers help your clinic see what's working."
+              moses: "Be honest. This is for you."
             },
             {
               id: "your-clinic", type: "clinicCard", title: "Your clinic's card",
-              eyebrow: "Keep it · Your clinic",
+              eyebrow: "Keep it: Your clinic",
               headline: "Make your clinic's VRI card",
               body: ["Fill in what you know. Blank means: find out this week."],
               fields: [
@@ -741,9 +749,11 @@ window.COURSE = {
             },
             {
               id: "certificate", type: "certificate", title: "Certificate",
-              eyebrow: "Keep it · Done",
+              eyebrow: "Keep it: Done",
               headline: "You finished.",
               nameLabel: "Your name, as it should appear",
+              canTitle: "Can now",
+              length: "About 15 minutes, 4 practice decisions",
               studio: "Selah Instruction",
               note: "In this preview, your certificate stays on this device. In the full course, completion is sent to your clinic's learning system.",
               moses: "Thank you. Sharai's next visit is better because of what you just practiced."

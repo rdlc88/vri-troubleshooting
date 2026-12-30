@@ -9,7 +9,7 @@ Scenario-based elearning for healthcare staff on communicating with Deaf patient
 | File | What it is |
 |---|---|
 | `index.html` | Landing page for the project |
-| `course/` | **The course (current build).** `content/course.js` holds all the story text; `js/engine.js` runs it; `css/course.css` holds the design tokens |
+| `course/` | **The course (current build).** `content/course.js` holds all the story text; `js/engine.js` runs it; `css/course.css` holds the layout and tokens; `css/signpost.css` holds the look |
 | `the-freeze.html` | Early prototype of one decision (before the design phase) |
 | `src/the-freeze.template.html` | The editable source for The Freeze (story text is in the `SCENARIO` block near the top) |
 | `assets/` | Character art (Open Peeps) and icons (Lucide) |
